@@ -35,7 +35,9 @@ Hashes are computed from canonical identity keys, not mutable payload content. O
 3. CR-013 registers the repository and its allocated entities.
 4. The root-model release fan-out generates `metamodel-pointer.yaml` from an immutable model commit.
 5. The metamodel binds all four `catalog_repo` pointers only after the preceding allocation and registration are qualified.
-6. Entity-specific record schemas, deterministic index generation, admission gates, partition/snapshot/retention controls and post-merge conformance are implemented before runtime ingestion.
+6. Entity-specific admission profiles, deterministic identity hashing, pinned external reference resolution and local cross-record lineage gates are implemented.
+7. Deterministic root, monthly and governance index generation is implemented and checked against committed projections.
+8. Immutable publication snapshots, retention/roll-up policy and post-merge conformance remain required before runtime ingestion.
 
 ## Pinned reference snapshots
 

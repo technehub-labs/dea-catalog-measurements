@@ -1,0 +1,15 @@
+index:
+  catalogue_id: dea:catalog-measurements
+  catalogue_version: 0.0.0
+  metamodel_version: 1.0.0
+  root_model_version: v0.9.4
+  counts:
+    total: 0
+    measurements: 0
+    observations: 0
+    baselines: 0
+    performance_targets: 0
+  partitions:
+    measurements: []
+    observations: []
+  governance_index: indexes/governance.yaml

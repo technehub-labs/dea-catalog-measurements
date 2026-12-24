@@ -97,8 +97,13 @@ The following cross-repository foundations are merged and verified:
 
 The reference manifest currently pins nine populated subject catalogues. Nine other eligible subject types are explicitly blocked because their owner catalogue is unavailable, has no index, has an empty index, or has no allocated owner. The resolver does not substitute a neighbouring catalogue or infer ownership.
 
-No runtime Measurement, MeasurementObservation, Baseline or PerformanceTarget records have been admitted. Reference resolution, cross-record uniqueness, correction/supersession integrity, deterministic indexes, partitioning, immutable publication snapshots and retention controls remain implementation gates before ingestion.
+No runtime Measurement, MeasurementObservation, Baseline or PerformanceTarget records have been admitted. Reference resolution and local cross-record identity/lineage gates are implemented. Deterministic root/monthly/governance indexes are generated from record files and checked in CI; immutable publication snapshots and retention controls remain implementation gates before ingestion.
 
 The repository's projection receiver continues to validate the immutable source commit, event identity, target repository and exact entity set before invoking the canonical projector. It changes only `metamodel-pointer.yaml`; it never edits catalogue-owned records or `CATALOG.yaml`.
+
+
+### Deterministic index generation
+
+`catalogue-metadata.yaml` is the authored catalogue metadata source. `CATALOG.yaml`, `indexes/catalogue-index.yaml`, monthly Measurement/Observation shards and `indexes/governance.yaml` are generated outputs. Regenerate with `python -m scripts.build_indexes --write`; CI checks them with `python -m scripts.build_indexes --check`. Do not edit generated index files by hand.
 
 See [Measurement Catalogue Architecture](docs/measurement-catalog-architecture.md) and [reference-snapshots.yaml](reference-snapshots.yaml) for the current cross-repository contract and exact immutable pins.
