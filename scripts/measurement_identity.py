@@ -16,7 +16,7 @@ UUID7_PATTERN = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 )
 METRIC_REF_PATTERN = re.compile(
-    r"^[a-z][a-z0-9-]*:[a-z0-9-]+@\\d+\\.\\d+\\.\\d+$"
+    r"^[a-z][a-z0-9-]*:[a-z0-9-]+@\d+\.\d+\.\d+$"
 )
 
 IDENTITY_FIELDS = {
@@ -41,7 +41,6 @@ PREFIXES = {
     "Baseline": "dea:baseline-",
     "PerformanceTarget": "dea:performance-target-",
 }
-SCOPE_FIELDS = {"organizational_scope", "target_scope"}
 
 
 def _normalise(value: Any) -> Any:
