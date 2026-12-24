@@ -35,6 +35,12 @@ IDENTITY_FIELDS = {
         "effective_period", "associated_objective_ref",
     ),
 }
+REQUIRED_IDENTITY_FIELDS = {
+    "Measurement": ("applies_metric", "measures_subject", "measurement_occurrence_id"),
+    "MeasurementObservation": ("produced_by", "observation_occurrence_id"),
+    "Baseline": ("reference_metric_ref", "subject_ref", "kind", "applicable_period", "organizational_scope"),
+    "PerformanceTarget": ("target_metric_ref", "target_subject_ref", "target_scope", "effective_period"),
+}
 PREFIXES = {
     "Measurement": "dea:measurement-",
     "MeasurementObservation": "dea:measurement-observation-",
@@ -57,6 +63,9 @@ def identity_tuple(record_type: str, record: Mapping[str, Any]) -> dict[str, Any
     """Return the immutable identity tuple; absent optional keys become null."""
     if record_type not in IDENTITY_FIELDS:
         raise ValueError(f"unsupported record type: {record_type}")
+    missing = [key for key in REQUIRED_IDENTITY_FIELDS[record_type] if record.get(key) is None]
+    if missing:
+        raise ValueError(f"missing identity fields for {record_type}: {', '.join(missing)}")
     result = {key: record.get(key) for key in IDENTITY_FIELDS[record_type]}
     scope_key = "organizational_scope" if record_type == "Baseline" else "target_scope"
     if record_type in {"Baseline", "PerformanceTarget"}:
@@ -109,6 +118,9 @@ def validate_record_identity(record_type: str, record: Mapping[str, Any]) -> Non
         validate_metric_version_pin(record.get("applies_metric"), "applies_metric")
     elif record_type == "MeasurementObservation":
         validate_uuid7(record.get("observation_occurrence_id"), "observation_occurrence_id")
+        parent = record.get("produced_by")
+        if not isinstance(parent, str) or not re.fullmatch(r"^dea:measurement-[0-9a-f]{64}$", parent):
+            raise ValueError("produced_by must reference a catalogue Measurement identifier")
     elif record_type == "Baseline":
         validate_metric_version_pin(record.get("reference_metric_ref"), "reference_metric_ref")
     elif record_type == "PerformanceTarget":
