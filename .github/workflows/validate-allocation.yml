@@ -1,0 +1,52 @@
+name: validate-allocation
+
+on:
+  push:
+    branches: [main]
+    paths: [metamodel-pointer.yaml]
+  pull_request:
+    paths: [metamodel-pointer.yaml]
+  workflow_dispatch:
+
+jobs:
+  pointer-readiness:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pyyaml
+      - name: Check whether the generated allocation block is present
+        id: check
+        run: |
+          python - <<'PY'
+          import os
+          import yaml
+          from pathlib import Path
+
+          pointer = yaml.safe_load(Path("metamodel-pointer.yaml").read_text(encoding="utf-8")) or {}
+          primary = pointer.get("metamodel") or {}
+          extra = pointer.get("entities") or []
+          expected = {
+              "dea:entity-measurement",
+              "dea:entity-measurement-observation",
+              "dea:entity-baseline",
+              "dea:entity-performance-target",
+          }
+          actual = {entry.get("entity_id") for entry in [primary, *extra] if isinstance(entry, dict)}
+          ready = actual == expected and primary.get("version") == "v0.9.4"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"ready={'true' if ready else 'false'}\\n")
+          print(f"Pointer allocation ready: {ready}; entities={sorted(actual)}")
+          PY
+
+  allocation:
+    needs: pointer-readiness
+    if: needs.pointer-readiness.outputs.ready == 'true'
+    uses: technehub-labs/dea-architecture-framework/.github/workflows/validate-against-model.yml@6c527202c9ca6165fab82eb5520d85b4c0b784d5
+    with:
+      model_ref: v0.9.4
+      pointer_file: metamodel-pointer.yaml
