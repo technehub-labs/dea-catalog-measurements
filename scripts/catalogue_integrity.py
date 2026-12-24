@@ -76,12 +76,17 @@ def _utc_partition(value: Any, field: str, path: Path) -> tuple[str, str]:
     return f"{utc.year:04d}", f"{utc.month:02d}"
 
 
+def _record_file_stem(record_id: str) -> str:
+    """Portable filename stem: namespace colons become hyphens (Windows-safe)."""
+    return record_id.replace(":", "-")
+
+
 def _check_partition(record: CatalogueRecord) -> list[str]:
     path, value = record.path, record.value
     errors: list[str] = []
     record_id = value.get("id")
-    if not isinstance(record_id, str) or path.stem != record_id:
-        errors.append(f"{path}: filename stem must equal record id")
+    if not isinstance(record_id, str) or path.stem != _record_file_stem(record_id):
+        errors.append(f"{path}: filename stem must equal id with ':' normalized to '-'")
     if record.record_type == "Measurement":
         try:
             year, month = _utc_partition(value.get("measurement_time"), "measurement_time", path)
