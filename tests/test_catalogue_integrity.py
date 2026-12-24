@@ -54,6 +54,10 @@ class CatalogueIntegrityTests(unittest.TestCase):
         path.write_text(yaml.safe_dump(record, sort_keys=False), encoding="utf-8")
         return path
 
+    @staticmethod
+    def file_stem(record):
+        return record["id"].replace(":", "-")
+
     def item(self, record_type, relative, record):
         path = self.write(relative, record)
         return CatalogueRecord(record_type, path, record)
@@ -68,8 +72,8 @@ class CatalogueIntegrityTests(unittest.TestCase):
             measurement["id"], "0192f3b8-7c00-7000-8000-000000000002"
         )
         records = [
-            self.item("Measurement", f"measurements/2026/10/{measurement['id']}.yaml", measurement),
-            self.item("MeasurementObservation", f"observations/2026/10/{observation['id']}.yaml", observation),
+            self.item("Measurement", f"measurements/2026/10/{self.file_stem(measurement)}.yaml", measurement),
+            self.item("MeasurementObservation", f"observations/2026/10/{self.file_stem(observation)}.yaml", observation),
         ]
         self.assertEqual(validate_local_records(records), [])
 
@@ -78,12 +82,12 @@ class CatalogueIntegrityTests(unittest.TestCase):
             "0192f3b8-7c00-7000-8000-000000000003",
             when="2026-10-31T23:30:00-01:00",
         )
-        item = self.item("Measurement", f"measurements/2026/11/{measurement['id']}.yaml", measurement)
+        item = self.item("Measurement", f"measurements/2026/11/{self.file_stem(measurement)}.yaml", measurement)
         self.assertEqual(validate_local_records([item]), [])
 
     def test_wrong_partition_is_rejected(self):
         measurement = self.measurement("0192f3b8-7c00-7000-8000-000000000004")
-        item = self.item("Measurement", f"measurements/2026/09/{measurement['id']}.yaml", measurement)
+        item = self.item("Measurement", f"measurements/2026/09/{self.file_stem(measurement)}.yaml", measurement)
         self.assertTrue(any("UTC measurement_time" in error for error in validate_local_records([item])))
 
     def test_timezone_naive_timestamp_is_rejected(self):
@@ -91,15 +95,15 @@ class CatalogueIntegrityTests(unittest.TestCase):
             "0192f3b8-7c00-7000-8000-000000000005",
             when="2026-10-31T23:30:00",
         )
-        item = self.item("Measurement", f"measurements/2026/10/{measurement['id']}.yaml", measurement)
+        item = self.item("Measurement", f"measurements/2026/10/{self.file_stem(measurement)}.yaml", measurement)
         self.assertTrue(any("explicit timezone" in error for error in validate_local_records([item])))
 
     def test_two_completed_measurements_cannot_share_logical_event(self):
         first = self.measurement("0192f3b8-7c00-7000-8000-000000000006")
         second = self.measurement("0192f3b8-7c00-7000-8000-000000000007")
         items = [
-            self.item("Measurement", f"measurements/2026/10/{first['id']}.yaml", first),
-            self.item("Measurement", f"measurements/2026/10/{second['id']}.yaml", second),
+            self.item("Measurement", f"measurements/2026/10/{self.file_stem(first)}.yaml", first),
+            self.item("Measurement", f"measurements/2026/10/{self.file_stem(second)}.yaml", second),
         ]
         self.assertTrue(any("already completed" in error for error in validate_local_records(items)))
 
@@ -107,8 +111,8 @@ class CatalogueIntegrityTests(unittest.TestCase):
         first = self.measurement("0192f3b8-7c00-7000-8000-000000000008", logical_event="event-a")
         second = self.measurement("0192f3b8-7c00-7000-8000-000000000008", logical_event="event-b")
         items = [
-            self.item("Measurement", f"measurements/2026/10/{first['id']}.yaml", first),
-            self.item("Measurement", f"measurements/2026/10/{second['id']}.yaml", second),
+            self.item("Measurement", f"measurements/2026/10/{self.file_stem(first)}.yaml", first),
+            self.item("Measurement", f"measurements/2026/10/{self.file_stem(second)}.yaml", second),
         ]
         self.assertTrue(any("duplicate measurement_occurrence_id" in error for error in validate_local_records(items)))
 
@@ -117,7 +121,7 @@ class CatalogueIntegrityTests(unittest.TestCase):
             "dea:measurement-" + "0" * 64,
             "0192f3b8-7c00-7000-8000-000000000009",
         )
-        item = self.item("MeasurementObservation", f"observations/2026/10/{observation['id']}.yaml", observation)
+        item = self.item("MeasurementObservation", f"observations/2026/10/{self.file_stem(observation)}.yaml", observation)
         self.assertTrue(any("does not resolve to a local Measurement" in error for error in validate_local_records([item])))
 
     def test_corrected_observation_requires_existing_corrected_target_and_relation(self):
@@ -140,9 +144,9 @@ class CatalogueIntegrityTests(unittest.TestCase):
         )
         corrected["relationships"][0]["source_id"] = corrected["id"]
         items = [
-            self.item("Measurement", f"measurements/2026/10/{measurement['id']}.yaml", measurement),
-            self.item("MeasurementObservation", f"observations/2026/10/{original['id']}.yaml", original),
-            self.item("MeasurementObservation", f"observations/2026/10/{corrected['id']}.yaml", corrected),
+            self.item("Measurement", f"measurements/2026/10/{self.file_stem(measurement)}.yaml", measurement),
+            self.item("MeasurementObservation", f"observations/2026/10/{self.file_stem(original)}.yaml", original),
+            self.item("MeasurementObservation", f"observations/2026/10/{self.file_stem(corrected)}.yaml", corrected),
         ]
         self.assertEqual(validate_local_records(items), [])
 
@@ -166,15 +170,15 @@ class CatalogueIntegrityTests(unittest.TestCase):
         )
         new["relationships"][0]["source_id"] = new["id"]
         items = [
-            self.item("Measurement", f"measurements/2026/10/{measurement['id']}.yaml", measurement),
-            self.item("MeasurementObservation", f"observations/2026/10/{old['id']}.yaml", old),
-            self.item("MeasurementObservation", f"observations/2026/10/{new['id']}.yaml", new),
+            self.item("Measurement", f"measurements/2026/10/{self.file_stem(measurement)}.yaml", measurement),
+            self.item("MeasurementObservation", f"observations/2026/10/{self.file_stem(old)}.yaml", old),
+            self.item("MeasurementObservation", f"observations/2026/10/{self.file_stem(new)}.yaml", new),
         ]
         self.assertEqual(validate_local_records(items), [])
 
     def test_collection_scans_only_record_yaml(self):
         measurement = self.measurement("0192f3b8-7c00-7000-8000-000000000016")
-        self.write(f"measurements/2026/10/{measurement['id']}.yaml", measurement)
+        self.write(f"measurements/2026/10/{self.file_stem(measurement)}.yaml", measurement)
         (self.root / "measurements/README.md").write_text("Documentation", encoding="utf-8")
         records = collect_records(self.root)
         self.assertEqual(len(records), 1)
