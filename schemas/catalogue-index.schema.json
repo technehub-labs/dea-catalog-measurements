@@ -1,0 +1,229 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://technehub-labs.github.io/dea-catalog-measurements/schemas/catalogue-index.schema.json",
+  "title": "Measurement catalogue root index",
+  "type": "object",
+  "required": [
+    "catalog"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "catalog": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "abbreviation",
+        "version",
+        "status",
+        "metamodel_version",
+        "description",
+        "repository",
+        "owner",
+        "entities",
+        "cross_cutting",
+        "counts",
+        "research_registers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^dea:catalog-measurements$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "abbreviation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "draft",
+            "deprecated",
+            "retired"
+          ]
+        },
+        "metamodel_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "type",
+              "state",
+              "path",
+              "research_count",
+              "candidate_count",
+              "canonical_count",
+              "retired_count",
+              "last_modified",
+              "version",
+              "lifecycle_status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^dea:(measurement|measurement-observation|baseline|performance-target)-[0-9a-f]{64}$"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Measurement",
+                  "MeasurementObservation",
+                  "Baseline",
+                  "PerformanceTarget"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "research",
+                  "candidate",
+                  "canonical",
+                  "retired"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^(measurements/[0-9]{4}/[0-9]{2}/|observations/[0-9]{4}/[0-9]{2}/|governance/(baselines|performance-targets)/)[a-z0-9-]+\\\\.yaml$"
+              },
+              "research_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "candidate_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "canonical_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "retired_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "last_modified": {
+                "type": "string",
+                "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(?:-[0-9A-Za-z.-]+)?$"
+              },
+              "lifecycle_status": {
+                "type": "string",
+                "enum": [
+                  "candidate",
+                  "active",
+                  "deprecated",
+                  "retired",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        },
+        "cross_cutting": {
+          "type": "object",
+          "required": [
+            "classifications",
+            "schemas",
+            "validators",
+            "contributions_queue",
+            "change_requests"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "classifications": {
+              "type": "string",
+              "pattern": ".+/"
+            },
+            "schemas": {
+              "type": "string",
+              "pattern": ".+/"
+            },
+            "validators": {
+              "type": "string",
+              "pattern": ".+/"
+            },
+            "contributions_queue": {
+              "type": "string",
+              "pattern": ".+/"
+            },
+            "change_requests": {
+              "type": "string",
+              "pattern": ".+/"
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "required": [
+            "entities",
+            "research_files",
+            "candidates",
+            "canonical",
+            "retired",
+            "open_change_requests"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "entities": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "research_files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "candidates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "canonical": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retired": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "open_change_requests": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "research_registers": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}
