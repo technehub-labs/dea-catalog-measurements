@@ -1,6 +1,6 @@
 # Measurement records
 
-Measurements are immutable execution records. Store each record at `measurements/YYYY/MM/<record-id>.yaml`, where `YYYY/MM` is derived from the record's timezone-aware `measurement_time` after conversion to UTC.
+Measurements are immutable execution records. Store each record at `measurements/YYYY/MM/<record-id-with-colon-replaced-by-hyphen>.yaml`, where `YYYY/MM` is derived from the record's timezone-aware `measurement_time` after conversion to UTC.
 
 - The filename stem must equal the record's deterministic `id`.
 - Each execution attempt has a unique UUIDv7 `measurement_occurrence_id`.
