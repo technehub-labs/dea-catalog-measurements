@@ -170,6 +170,7 @@ def validate_local_records(records: list[CatalogueRecord]) -> list[str]:
             except ValueError as exc:
                 errors.append(f"{item.path}: {exc}")
 
+    superseded_by: dict[str, set[str]] = {}
     for record_id, item in observations.items():
         record = item.value
         parent_id = record.get("produced_by")
@@ -203,6 +204,8 @@ def validate_local_records(records: list[CatalogueRecord]) -> list[str]:
                     target_record = observations[target_id].value
                     if target_record.get("produced_by") != parent_id:
                         errors.append(f"{item.path}: {relation_type} target must belong to the same parent Measurement")
+                    if relation_type == "supersedes":
+                        superseded_by.setdefault(target_id, set()).add(record_id)
 
         corrects_ref = record.get("corrects_observation_ref")
         if record_state == "corrected":
@@ -220,14 +223,15 @@ def validate_local_records(records: list[CatalogueRecord]) -> list[str]:
         if record_state == "superseded":
             if not record.get("supersedes_observation_reason"):
                 errors.append(f"{item.path}: superseded observation requires supersedes_observation_reason")
-            if not relation_targets["supersedes"]:
-                errors.append(f"{item.path}: superseded observation requires a resolving dea:supersedes relationship")
         elif record.get("supersedes_observation_reason") not in (None, ""):
             errors.append(f"{item.path}: supersedes_observation_reason is only valid when record_state is superseded")
-        if record_state == "corrected" and relation_targets["supersedes"]:
-            errors.append(f"{item.path}: corrected observation cannot also supersede another observation")
-        if record_state == "superseded" and relation_targets["corrects"]:
-            errors.append(f"{item.path}: superseded observation cannot also correct another observation")
+
+    for record_id, item in observations.items():
+        if item.value.get("record_state", "original") == "superseded" and not superseded_by.get(record_id):
+            errors.append(
+                f"{item.path}: superseded observation must be the target of an active dea:supersedes "
+                "relationship from a newer observation"
+            )
 
     return errors
 
