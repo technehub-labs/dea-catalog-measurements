@@ -39,7 +39,7 @@
               },
               "path": {
                 "type": "string",
-                "pattern": "^(measurements/[0-9]{4}/[0-9]{2}/|observations/[0-9]{4}/[0-9]{2}/|governance/(baselines|performance-targets)/)[a-z0-9-]+\\\\.yaml$"
+                "pattern": "^(measurements/[0-9]{4}/[0-9]{2}/|observations/[0-9]{4}/[0-9]{2}/|governance/(baselines|performance-targets)/)[a-z0-9-]+\\.yaml$"
               },
               "metric_ref": {
                 "type": "string"
@@ -71,7 +71,7 @@
               },
               "path": {
                 "type": "string",
-                "pattern": "^(measurements/[0-9]{4}/[0-9]{2}/|observations/[0-9]{4}/[0-9]{2}/|governance/(baselines|performance-targets)/)[a-z0-9-]+\\\\.yaml$"
+                "pattern": "^(measurements/[0-9]{4}/[0-9]{2}/|observations/[0-9]{4}/[0-9]{2}/|governance/(baselines|performance-targets)/)[a-z0-9-]+\\.yaml$"
               },
               "metric_ref": {
                 "type": "string"
