@@ -20,7 +20,7 @@ Hashes are computed from canonical identity keys, not mutable payload content. O
 ## Admission invariants
 
 - Metric references resolve to an immutable specification version.
-- Subject references resolve to the eligible subject entity and its owning catalogue.
+- Subject references resolve to one of the 18 eligible subject entity types and its owner-controlled catalogue index at an immutable snapshot.
 - A Measurement's logical event key does not collapse distinct execution attempts.
 - MeasurementObservations remain distinct from assessment-side Observations.
 - Baselines and PerformanceTargets resolve to compatible Metric and subject identities and effective periods.
@@ -36,6 +36,18 @@ Hashes are computed from canonical identity keys, not mutable payload content. O
 4. The root-model release fan-out generates `metamodel-pointer.yaml` from an immutable model commit.
 5. The metamodel binds all four `catalog_repo` pointers only after the preceding allocation and registration are qualified.
 6. Entity-specific record schemas, deterministic index generation, admission gates, partition/snapshot/retention controls and post-merge conformance are implemented before runtime ingestion.
+
+## Pinned reference snapshots
+
+`reference-snapshots.yaml` records immutable commit pins for the root model, metamodel, Metric catalogue and every currently available subject catalogue. The conformance resolver:
+
+1. Confirms the four measurement allocations remain `planned`, in `measurement-dimension`, with exact L1–L5 scope in OpenDEAM v0.9.4.
+2. Confirms the four metamodel `catalog_repo` bindings agree in the normative source and generated entity registry.
+3. Confirms the `dea:measured-by` subject endpoint remains exactly the 18 types ratified by CR-MET-007 and CR-MET-025.
+4. Resolves Metric IDs and exact semantic versions against the pinned Metrics catalogue snapshot.
+5. Resolves subject IDs against the pinned owner catalogue index and verifies the entity record's ID, type and admitted lifecycle state.
+
+The current manifest pins nine populated subject catalogues. The remaining nine eligible types are explicitly blocked; this is a fail-closed disposition, not a change to metamodel eligibility. In particular, a type with no owner allocation or no published index cannot be used as a resolved subject until its owner catalogue is available and pinned. The resolver fetches only immutable commit URLs during CI/conformance and is not a live runtime service.
 
 ## Allocation projection receiver
 

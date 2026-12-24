@@ -1,0 +1,72 @@
+authority:
+  root_model:
+    repository: technehub-labs/dea-architecture-framework
+    version: v0.9.4
+    commit: 9804f19eced20e5b120dde6f823d5730e572ad5f
+  metamodel:
+    repository: technehub-labs/dea-metamodel
+    commit: 08ae017bcf3a60e6dd8be216d5e3e007fe355845
+  metric_catalogue:
+    repository: technehub-labs/dea-catalog-metrics
+    commit: df45e5d415ceb7a978d5c8712c67973f6baa529d
+    entity_type: PerformanceMetric
+
+subject_catalogues:
+  - entity_type: AIMLModel
+    repository: technehub-labs/dea-catalog-ai-ml-models
+    commit: 4e4cedc55fd613ad1f904880ca73c8f53585544e
+  - entity_type: BusinessCapability
+    repository: technehub-labs/dea-catalog-business-capabilities
+    commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+  - entity_type: Control
+    repository: technehub-labs/dea-catalog-controls
+    commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+  - entity_type: DataEntity
+    repository: technehub-labs/dea-catalog-data-entities
+    commit: ef5afe23325b786fecb5db7b0ca473bf94499569
+  - entity_type: Risk
+    repository: technehub-labs/dea-catalog-risk-register
+    commit: fe0dfba31523837e95e735cbed8cc58cd87845fd
+  - entity_type: StrategicObjective
+    repository: technehub-labs/dea-catalog-strategic-objectives
+    commit: d1ff7cab3cf030f796c229ba5e7f4aadf35b085d
+  - entity_type: Actor
+    repository: technehub-labs/dea-catalog-actors
+    commit: ac474595ff12eb742ff00e89ea7b6867e2c97677
+  - entity_type: Role
+    repository: technehub-labs/dea-catalog-roles
+    commit: e4c56e867526423ff949a375b53b37e3ff1be850
+  - entity_type: ValueStream
+    repository: technehub-labs/dea-catalog-value-streams
+    commit: 717ac964f9c4f5a195138ab738ff99e7f5bf92c2
+
+blocked_subject_types:
+  - entity_type: ApplicationComponent
+    catalogue_repository: technehub-labs/dea-catalog-application-components
+    catalogue_commit: 2ea7a07ee3ebe42357cdd732c8a8bdefd3891149
+    reason: Repository exists, but no CATALOG.yaml index is present at the pinned snapshot.
+  - entity_type: BusinessProcess
+    catalogue_repository: technehub-labs/dea-catalog-processes
+    reason: OpenDEAM v0.9.4 names this owner, but no accessible repository snapshot was found; no substitute catalogue is inferred.
+  - entity_type: BusinessService
+    catalogue_repository: technehub-labs/dea-catalog-digital-business-service-factory
+    reason: OpenDEAM v0.9.4 names this owner, but no accessible repository snapshot was found; no substitute catalogue is inferred.
+  - entity_type: OrganizationalUnit
+    catalogue_repository: technehub-labs/dea-catalog-organizational-units
+    catalogue_commit: 417fb3bb868c52eb3e4b622c8f809624feb0bbc9
+    reason: CATALOG.yaml exists at this snapshot but declares zero entities.
+  - entity_type: AssessmentDimension
+    catalogue_repository: null
+    reason: No catalogue owner is allocated in the pinned metamodel.
+  - entity_type: MaturityModel
+    catalogue_repository: null
+    reason: No catalogue owner is allocated in the pinned metamodel.
+  - entity_type: Outcome
+    catalogue_repository: null
+    reason: No catalogue owner is allocated in the pinned metamodel.
+  - entity_type: Policy
+    catalogue_repository: null
+    reason: No catalogue owner is allocated in the pinned metamodel.
+  - entity_type: Service
+    catalogue_repository: null
+    reason: Abstract entity; no catalogue owner is allocated in the pinned metamodel.
