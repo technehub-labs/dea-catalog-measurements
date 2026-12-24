@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://technehub-labs.github.io/dea-catalog-measurements/schemas/Baseline-admission.schema.json",
+  "title": "Baseline catalogue admission profile",
+  "description": "Catalogue admission constraints layered over the canonical OpenDEA metamodel schema. Canonical source pinned at 08ae017bcf3a60e6dd8be216d5e3e007fe355845.",
+  "allOf": [
+    {
+      "$ref": "https://raw.githubusercontent.com/technehub-labs/dea-metamodel/08ae017bcf3a60e6dd8be216d5e3e007fe355845/schemas/entities/baseline.json"
+    },
+    {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^dea:baseline-[0-9a-f]{64}$"
+        },
+        "reference_metric_ref": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*:[a-z0-9-]+@\\d+\\.\\d+\\.\\d+$"
+        },
+        "subject_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organizational_scope": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
