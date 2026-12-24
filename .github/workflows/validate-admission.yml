@@ -15,7 +15,6 @@ on:
       - "scripts/**"
       - "tests/**"
       - "requirements-dev.txt"
-      - ".github/workflows/validate-admission.yml"
 
 permissions:
   contents: read
