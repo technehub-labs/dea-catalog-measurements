@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://technehub-labs.github.io/dea-catalog-measurements/schemas/MeasurementObservation-admission.schema.json",
+  "title": "MeasurementObservation catalogue admission profile",
+  "description": "Catalogue admission constraints layered over the canonical OpenDEA metamodel schema. Canonical source pinned at 08ae017bcf3a60e6dd8be216d5e3e007fe355845.",
+  "allOf": [
+    {
+      "$ref": "https://raw.githubusercontent.com/technehub-labs/dea-metamodel/08ae017bcf3a60e6dd8be216d5e3e007fe355845/schemas/entities/measurement-observation.json"
+    },
+    {
+      "type": "object",
+      "required": [
+        "observation_occurrence_id",
+        "provenance_reference"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^dea:measurement-observation-[0-9a-f]{64}$"
+        },
+        "observation_occurrence_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "produced_by": {
+          "type": "string",
+          "pattern": "^dea:measurement-[0-9a-f]{64}$"
+        },
+        "provenance_reference": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}
