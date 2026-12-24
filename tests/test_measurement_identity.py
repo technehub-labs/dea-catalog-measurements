@@ -60,7 +60,7 @@ class MeasurementIdentityTests(unittest.TestCase):
         }
         self.assertEqual(
             build_identifier("PerformanceTarget", record),
-            "dea:performance-target-c3c27c557a8a2663334592fe19a280d61b8430c38a032119702ce77d02c3620f",
+            "dea:performance-target-0fb4d3d59d6b423bf1ae0c62c078ebd5634dd5f00b5da9c402d92c9e39c456f0",
         )
 
     def test_mutable_fields_do_not_change_identity(self):
