@@ -95,6 +95,12 @@ class MeasurementIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_metric_version_pin("dea:metric-api-availability", "metric")
 
+    def test_missing_identity_fields_are_rejected(self):
+        with self.assertRaises(ValueError):
+            build_identifier("Measurement", {
+                "measurement_occurrence_id": self.measurement["measurement_occurrence_id"]
+            })
+
     def test_record_identifier_is_verified(self):
         record = dict(self.measurement)
         record["id"] = build_identifier("Measurement", record)
