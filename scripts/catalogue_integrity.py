@@ -19,6 +19,7 @@ from scripts.measurement_identity import (
     identity_key,
     validate_record_identity,
 )
+from scripts.schema_validation import validate_record_schemas
 from scripts.reference_resolver import (
     ReferenceResolutionError,
     SnapshotReferenceResolver,
@@ -263,10 +264,12 @@ def run(catalogue_root: Path = Path("."), manifest: str = "reference-snapshots.y
     errors = validate_local_records(records)
     if records:
         try:
-            resolver = SnapshotReferenceResolver.from_file(str(catalogue_root / manifest))
+            pins = yaml.safe_load((catalogue_root / manifest).read_text(encoding="utf-8"))
+            resolver = SnapshotReferenceResolver(pins)
+            errors.extend(validate_record_schemas(records, catalogue_root, pins, resolver.fetch_text))
             errors.extend(validate_external_references(records, resolver))
         except (OSError, ValueError, yaml.YAMLError) as exc:
-            errors.append(f"reference resolver unavailable: {exc}")
+            errors.append(f"pinned reference/schema resolver unavailable: {exc}")
     if errors:
         for error in errors:
             print(f"FAIL {error}")
