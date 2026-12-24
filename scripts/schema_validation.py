@@ -101,3 +101,50 @@ def validate_record_schemas(records: list[Any], catalogue_root: Path,
         except RecordSchemaValidationError as exc:
             errors.append(str(exc))
     return errors
+
+
+def _collect_refs(value: Any) -> list[str]:
+    refs: list[str] = []
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key == "$ref" and isinstance(item, str):
+                refs.append(item)
+            else:
+                refs.extend(_collect_refs(item))
+    elif isinstance(value, list):
+        for item in value:
+            refs.extend(_collect_refs(item))
+    return refs
+
+
+def qualify_schema_bundle(catalogue_root: Path, pins: Mapping[str, Any],
+                          fetch_text: FetchText) -> dict[str, list[str]]:
+    """Preflight every admission profile and all nested refs at the pinned metamodel commit."""
+    validator_factory = PinnedRecordSchemaValidator(catalogue_root, pins, fetch_text)
+    metamodel = pins["authority"]["metamodel"]
+    repository, commit = metamodel["repository"], metamodel["commit"]
+    qualified: dict[str, list[str]] = {}
+    for record_type, base_path in BASE_SCHEMA_PATHS.items():
+        validator = validator_factory._validator(record_type)
+        Draft7Validator.check_schema(validator.schema)
+        base = json.loads(fetch_text(repository, commit, base_path))
+        supporting = [
+            json.loads(fetch_text(repository, commit, path))
+            for path in SUPPORTING_SCHEMA_PATHS
+        ]
+        store = {schema["$id"]: schema for schema in [base, *supporting]}
+        resolved: list[str] = []
+        for schema in [base, *supporting]:
+            schema_id = schema["$id"]
+            resolver = RefResolver(base_uri=schema_id, referrer=schema, store=store)
+            for reference in _collect_refs(schema):
+                try:
+                    resolver.resolve(reference)
+                except Exception as exc:
+                    raise RecordSchemaValidationError(
+                        f"{record_type}: unresolved pinned schema reference "
+                        f"{reference!r} from {schema_id}: {exc}"
+                    ) from exc
+                resolved.append(reference)
+        qualified[record_type] = sorted(set(resolved))
+    return qualified

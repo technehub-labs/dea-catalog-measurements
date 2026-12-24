@@ -2,10 +2,10 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://technehub-labs.github.io/dea-catalog-measurements/schemas/Measurement-admission.schema.json",
   "title": "Measurement catalogue admission profile",
-  "description": "Catalogue admission constraints layered over the canonical OpenDEA metamodel schema. Canonical source pinned at 08ae017bcf3a60e6dd8be216d5e3e007fe355845.",
+  "description": "Catalogue admission constraints layered over the canonical OpenDEA metamodel schema. Canonical source pinned at f3a456fdb331f2d5c35d7bf719f3dc907ce466c2.",
   "allOf": [
     {
-      "$ref": "https://raw.githubusercontent.com/technehub-labs/dea-metamodel/08ae017bcf3a60e6dd8be216d5e3e007fe355845/schemas/entities/measurement.json"
+      "$ref": "https://raw.githubusercontent.com/technehub-labs/dea-metamodel/f3a456fdb331f2d5c35d7bf719f3dc907ce466c2/schemas/entities/measurement.json"
     },
     {
       "type": "object",

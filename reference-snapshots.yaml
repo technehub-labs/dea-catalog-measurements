@@ -5,7 +5,7 @@ authority:
     commit: 9804f19eced20e5b120dde6f823d5730e572ad5f
   metamodel:
     repository: technehub-labs/dea-metamodel
-    commit: 08ae017bcf3a60e6dd8be216d5e3e007fe355845
+    commit: f3a456fdb331f2d5c35d7bf719f3dc907ce466c2
   metric_catalogue:
     repository: technehub-labs/dea-catalog-metrics
     commit: df45e5d415ceb7a978d5c8712c67973f6baa529d

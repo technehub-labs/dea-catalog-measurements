@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 
 from scripts.reference_resolver import ReferenceResolutionError, SnapshotReferenceResolver
+from scripts.schema_validation import qualify_schema_bundle
 
 
 
@@ -91,6 +92,8 @@ def main() -> int:
     payload = yaml.safe_load(Path(args.manifest).read_text(encoding="utf-8"))
     resolver = SnapshotReferenceResolver(payload)
     qualify_authority_contracts(resolver)
+    schema_refs = qualify_schema_bundle(Path("."), resolver.pins, resolver.fetch_text)
+    print("PASS pinned admission schema bundle: " + ", ".join(sorted(schema_refs)))
     print("PASS OpenDEAM v0.9.4 allocation, metamodel bindings and 18-type subject eligibility")
     counts = resolver.qualify_pinned_catalogues()
     for repository, count in sorted(counts.items()):
