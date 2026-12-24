@@ -86,7 +86,7 @@ def _check_partition(record: CatalogueRecord) -> list[str]:
         try:
             year, month = _utc_partition(value.get("measurement_time"), "measurement_time", path)
             expected = Path("measurements") / year / month
-            if path.parent.relative_to(path.parents[2]) != expected:
+            if path.parent.relative_to(path.parents[3]) != expected:
                 errors.append(f"{path}: Measurement must be stored under {expected}/ using UTC measurement_time")
         except ValueError as exc:
             errors.append(str(exc))
@@ -127,7 +127,7 @@ def validate_local_records(records: list[CatalogueRecord]) -> list[str]:
             errors.append(f"{item.path}: duplicate record id {record_id} (also {ids[record_id].path})")
         else:
             ids[record_id] = item
-        errors.extend(_check_partition(item) if item.record_type in {"Measurement", "MeasurementObservation"} else _check_partition(item))
+        errors.extend(_check_partition(item))
         try:
             validate_record_identity(item.record_type, record)
         except (ValueError, KeyError) as exc:
@@ -176,6 +176,8 @@ def validate_local_records(records: list[CatalogueRecord]) -> list[str]:
         if parent_id not in measurements:
             errors.append(f"{item.path}: produced_by {parent_id!r} does not resolve to a local Measurement")
         record_state = record.get("record_state", "original")
+        if record_state not in {"original", "corrected", "superseded", "invalid", "retracted"}:
+            errors.append(f"{item.path}: unsupported record_state {record_state!r}")
         relationships = record.get("relationships") or []
         if not isinstance(relationships, list):
             errors.append(f"{item.path}: relationships must be an array")
@@ -189,6 +191,8 @@ def validate_local_records(records: list[CatalogueRecord]) -> list[str]:
             if relation_type in relation_targets:
                 if relation.get("source_id") != record_id:
                     errors.append(f"{item.path}: {relation_type} source_id must equal this observation id")
+                if relation.get("status") != "active":
+                    errors.append(f"{item.path}: {relation_type} relationship must have active status")
                 target_id = relation.get("target_id")
                 if not isinstance(target_id, str) or target_id not in observations:
                     errors.append(f"{item.path}: {relation_type} target {target_id!r} does not resolve")
@@ -196,15 +200,22 @@ def validate_local_records(records: list[CatalogueRecord]) -> list[str]:
                     errors.append(f"{item.path}: an observation cannot {relation_type} itself")
                 else:
                     relation_targets[relation_type].add(target_id)
+                    target_record = observations[target_id].value
+                    if target_record.get("produced_by") != parent_id:
+                        errors.append(f"{item.path}: {relation_type} target must belong to the same parent Measurement")
 
         corrects_ref = record.get("corrects_observation_ref")
         if record_state == "corrected":
+            if not record.get("correction_reason"):
+                errors.append(f"{item.path}: corrected observation requires correction_reason")
             if not isinstance(corrects_ref, str) or corrects_ref not in observations:
                 errors.append(f"{item.path}: corrected observation must reference an existing corrects_observation_ref")
             elif corrects_ref not in relation_targets["corrects"]:
                 errors.append(f"{item.path}: corrects_observation_ref must have a matching dea:corrects relationship")
         elif corrects_ref not in (None, ""):
             errors.append(f"{item.path}: corrects_observation_ref is only valid when record_state is corrected")
+        if record_state != "corrected" and record.get("correction_reason") not in (None, ""):
+            errors.append(f"{item.path}: correction_reason is only valid when record_state is corrected")
 
         if record_state == "superseded":
             if not record.get("supersedes_observation_reason"):
@@ -213,6 +224,10 @@ def validate_local_records(records: list[CatalogueRecord]) -> list[str]:
                 errors.append(f"{item.path}: superseded observation requires a resolving dea:supersedes relationship")
         elif record.get("supersedes_observation_reason") not in (None, ""):
             errors.append(f"{item.path}: supersedes_observation_reason is only valid when record_state is superseded")
+        if record_state == "corrected" and relation_targets["supersedes"]:
+            errors.append(f"{item.path}: corrected observation cannot also supersede another observation")
+        if record_state == "superseded" and relation_targets["corrects"]:
+            errors.append(f"{item.path}: superseded observation cannot also correct another observation")
 
     return errors
 
