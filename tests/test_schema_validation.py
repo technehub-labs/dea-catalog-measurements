@@ -8,6 +8,7 @@ from scripts.schema_validation import (
     PinnedRecordSchemaValidator,
     RecordSchemaValidationError,
     validate_record_schemas,
+    qualify_schema_bundle,
 )
 
 
@@ -116,6 +117,11 @@ class PinnedSchemaValidationTests(unittest.TestCase):
         record["relationships"][0].pop("relationship_type")
         with self.assertRaises(RecordSchemaValidationError):
             self.validator.validate("Measurement", record)
+
+    def test_schema_bundle_preflight_resolves_all_nested_refs(self):
+        resolved = qualify_schema_bundle(self.root, self.pins, self.fetch_text)
+        self.assertIn("entity.json#/properties/metadata", resolved["Measurement"])
+        self.assertIn("../relationships/relationship-instance.json", resolved["Measurement"])
 
     def test_catalogue_record_batch_reports_schema_failures(self):
         valid = SimpleNamespace(record_type="Measurement", value=self.valid_record(), path=Path("valid.yaml"))
