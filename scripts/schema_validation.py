@@ -7,7 +7,6 @@ from typing import Any, Callable, Mapping
 
 from jsonschema import Draft7Validator, FormatChecker, RefResolver
 
-from scripts.catalogue_integrity import CatalogueRecord
 
 FetchText = Callable[[str, str, str], str]
 PROFILE_PATHS = {
@@ -92,7 +91,7 @@ class PinnedRecordSchemaValidator:
             raise RecordSchemaValidationError(f"{location}: {details}")
 
 
-def validate_record_schemas(records: list[CatalogueRecord], catalogue_root: Path,
+def validate_record_schemas(records: list[Any], catalogue_root: Path,
                             pins: Mapping[str, Any], fetch_text: FetchText) -> list[str]:
     validator = PinnedRecordSchemaValidator(catalogue_root, pins, fetch_text)
     errors: list[str] = []
