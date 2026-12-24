@@ -5,8 +5,8 @@ The governed home for runtime performance records: Measurements, their recorded 
 **Repository:** `technehub-labs/dea-catalog-measurements`  
 **Catalogue identity:** `dea:catalog-measurements`  
 **OpenDEAM allocation:** Measurement Dimension · L1–L5  
-**Allocated entities:** MMT, MOBS, BSL, PTG (OpenDEAM v0.9.4 allocation merged; consumer pointer projection pending)  
-**Current state:** foundation scaffold; no runtime records are admitted by this bootstrap.
+**Allocated entities:** MMT, MOBS, BSL, PTG (OpenDEAM v0.9.4 allocation, generated pointer projection and metamodel binding verified)  
+**Current state:** allocation and metamodel binding qualified; catalogue admission profiles and deterministic identity checks implemented; no runtime records are admitted.
 
 ## 1. Why this catalogue exists
 
@@ -40,7 +40,7 @@ Occurrence IDs are admission requirements for this catalogue profile. They are n
 
 ## 4. Referential and admission controls
 
-A runtime record must resolve its Metric reference to an immutable Metric specification version and its subject reference to an eligible metamodel entity and governed catalogue identity. A record must not infer subject attribution from an aggregate or from a related Actor/Role assignment. Every admitted record requires provenance, temporal context, responsible-party attribution and the evidence required by its entity contract.
+A runtime record must resolve its Metric reference to an immutable Metric specification version and its subject reference to an eligible metamodel entity in its owning catalogue. The 18 eligible subject types are defined by the pinned metamodel relationship contract. Reference resolution uses owner-controlled `CATALOG.yaml` indexes and entity records at immutable commit SHAs in `reference-snapshots.yaml`; it is a CI/conformance-time operation, never a deployed-runtime lookup. The resolver fails closed for eligible types without an available pinned catalogue snapshot. A record must not infer subject attribution from an aggregate or from a related Actor/Role assignment. Every admitted record requires provenance, temporal context, responsible-party attribution and the evidence required by its entity contract.
 
 The catalogue admission gates will validate:
 
@@ -86,8 +86,19 @@ flowchart LR
 
 ## 7. Current implementation state
 
-This initial foundation PR establishes the repository purpose and the canonical OpenDEAM repository-dispatch receiver. It does **not** claim that allocation, CR-013 registration, metamodel binding, catalogue admission gates or runtime ingestion are complete.
+The following cross-repository foundations are merged and verified:
 
-The repository carries a catalogue-owned pointer seed (`metamodel-pointer.yaml`) without an allocation block. The approved OpenDEAM v0.9.4 release fan-out will fill only the generated allocation block; the seed itself does not assert an allocation. The receiver validates the immutable source commit, event identity, target repository and exact entity set before invoking the canonical projector. It opens a consumer-side PR and changes only `metamodel-pointer.yaml`; it never edits catalogue-owned records or `CATALOG.yaml`.
+- OpenDEAM v0.9.4 allocates MMT, MOBS, BSL and PTG to this catalogue in the orthogonal `measurement-dimension`, with L1–L5 scope and `planned` lifecycle.
+- The canonical projection receiver generated `metamodel-pointer.yaml`; the consumer PR and allocation validation passed.
+- CR-013 portfolio registration is merged.
+- The metamodel's normative source and generated registry bind exactly the four allocated entities to this repository.
+- Four catalogue admission profiles are pinned to the immutable metamodel schema commit. Catalogue-specific identity hashing and UUIDv7 occurrence rules are implemented and tested.
+- The admission CI validates identity rules and cross-qualifies pinned reference snapshots, root-model allocation, metamodel bindings and the 18 eligible subject types.
 
-See [Measurement Catalogue Architecture](docs/measurement-catalog-architecture.md) for the normative boundary and implementation sequence.
+The reference manifest currently pins nine populated subject catalogues. Nine other eligible subject types are explicitly blocked because their owner catalogue is unavailable, has no index, has an empty index, or has no allocated owner. The resolver does not substitute a neighbouring catalogue or infer ownership.
+
+No runtime Measurement, MeasurementObservation, Baseline or PerformanceTarget records have been admitted. Reference resolution, cross-record uniqueness, correction/supersession integrity, deterministic indexes, partitioning, immutable publication snapshots and retention controls remain implementation gates before ingestion.
+
+The repository's projection receiver continues to validate the immutable source commit, event identity, target repository and exact entity set before invoking the canonical projector. It changes only `metamodel-pointer.yaml`; it never edits catalogue-owned records or `CATALOG.yaml`.
+
+See [Measurement Catalogue Architecture](docs/measurement-catalog-architecture.md) and [reference-snapshots.yaml](reference-snapshots.yaml) for the current cross-repository contract and exact immutable pins.
