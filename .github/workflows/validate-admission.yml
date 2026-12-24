@@ -32,3 +32,5 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Run identity and admission-profile tests
         run: python -m unittest discover -s tests -v
+      - name: Qualify immutable upstream reference snapshots
+        run: python scripts/qualify_reference_snapshots.py
