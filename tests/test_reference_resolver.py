@@ -1,6 +1,7 @@
 import unittest
 
 import yaml
+from pathlib import Path
 
 from scripts.reference_resolver import (
     ReferenceResolutionError,
@@ -11,7 +12,7 @@ from scripts.reference_resolver import (
 
 class ReferenceResolverTests(unittest.TestCase):
     def setUp(self):
-        self.pins = yaml.safe_load(open("reference-snapshots.yaml", encoding="utf-8").read())
+        self.pins = yaml.safe_load(Path("reference-snapshots.yaml").read_text(encoding="utf-8"))
         self.repo_metric = "technehub-labs/dea-catalog-metrics"
         self.repo_actor = "technehub-labs/dea-catalog-actors"
         self.metric_id = "dea:metric-api-availability"
