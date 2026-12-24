@@ -5,7 +5,7 @@ The governed home for runtime performance records: Measurements, their recorded 
 **Repository:** `technehub-labs/dea-catalog-measurements`  
 **Catalogue identity:** `dea:catalog-measurements`  
 **OpenDEAM allocation:** Measurement Dimension · L1–L5  
-**Allocated entities (pending root-model allocation approval):** MMT, MOBS, BSL, PTG  
+**Allocated entities:** MMT, MOBS, BSL, PTG (OpenDEAM v0.9.4 allocation merged; consumer pointer projection pending)  
 **Current state:** foundation scaffold; no runtime records are admitted by this bootstrap.
 
 ## 1. Why this catalogue exists
@@ -88,6 +88,6 @@ flowchart LR
 
 This initial foundation PR establishes the repository purpose and the canonical OpenDEAM repository-dispatch receiver. It does **not** claim that allocation, CR-013 registration, metamodel binding, catalogue admission gates or runtime ingestion are complete.
 
-The consumer pointer is intentionally absent until CR-AR-FMWK-21 assigns the four entities and the approved OpenDEAM release is published. The receiver validates the immutable source commit, event identity, target repository and exact entity set before invoking the canonical projector. It opens a consumer-side PR and changes only `metamodel-pointer.yaml`; it never edits catalogue-owned records or `CATALOG.yaml`.
+The consumer pointer is intentionally absent until the approved OpenDEAM v0.9.4 release is published and the root-model fan-out dispatches the allocation event. The receiver validates the immutable source commit, event identity, target repository and exact entity set before invoking the canonical projector. It opens a consumer-side PR and changes only `metamodel-pointer.yaml`; it never edits catalogue-owned records or `CATALOG.yaml`.
 
 See [Measurement Catalogue Architecture](docs/measurement-catalog-architecture.md) for the normative boundary and implementation sequence.
