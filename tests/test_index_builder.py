@@ -69,6 +69,7 @@ class DeterministicIndexTests(unittest.TestCase):
         self.assertEqual(catalog["counts"]["entities"], 0)
         self.assertEqual(root_index["counts"]["total"], 0)
         self.assertEqual(governance["counts"], {"baselines": 0, "performance_targets": 0})
+        write_outputs(self.root, outputs)
         self.assertEqual(check_outputs(self.root, outputs), [])
 
     def test_measurements_are_partitioned_by_utc_month(self):
@@ -93,7 +94,7 @@ class DeterministicIndexTests(unittest.TestCase):
 
     def test_check_detects_stale_and_missing_outputs(self):
         outputs = self.render([])
-        self.assertEqual(check_outputs(self.root, outputs), [])
+        self.assertTrue(any("missing generated file" in error for error in check_outputs(self.root, outputs)))
         write_outputs(self.root, outputs)
         self.assertEqual(check_outputs(self.root, outputs), [])
         (self.root / "indexes/governance.yaml").write_text("stale: true\n", encoding="utf-8")
