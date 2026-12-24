@@ -1,0 +1,14 @@
+# Catalogue-owned pointer seed. Allocation fields are generated from the immutable OpenDEAM release.
+catalog:
+  name: Measurements
+  repo: technehub-labs/dea-catalog-measurements
+  status: skeleton
+description: >-
+  Governed runtime performance records: Measurement, MeasurementObservation,
+  Baseline and PerformanceTarget. Metric specifications remain in
+  dea-catalog-metrics.
+links:
+  github: https://github.com/technehub-labs/dea-catalog-measurements
+  metamodel_repo: https://github.com/technehub-labs/dea-metamodel
+  root_model: https://github.com/technehub-labs/dea-architecture-framework
+metamodel: {}
