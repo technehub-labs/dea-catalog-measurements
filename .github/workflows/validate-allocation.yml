@@ -39,13 +39,13 @@ jobs:
           actual = {entry.get("entity_id") for entry in [primary, *extra] if isinstance(entry, dict)}
           ready = actual == expected and primary.get("version") == "v0.9.4"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"ready={'true' if ready else 'false'}\\n")
+              output.write(f"ready={'true' if ready else 'false'}\n")
           print(f"Pointer allocation ready: {ready}; entities={sorted(actual)}")
           PY
 
   allocation:
     needs: pointer-readiness
-    if: needs.pointer-readiness.outputs.ready == 'true'
+    if: needs['pointer-readiness'].outputs.ready == 'true'
     uses: technehub-labs/dea-architecture-framework/.github/workflows/validate-against-model.yml@6c527202c9ca6165fab82eb5520d85b4c0b784d5
     with:
       model_ref: v0.9.4
