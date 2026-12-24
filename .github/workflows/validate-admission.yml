@@ -7,6 +7,11 @@ on:
       - "scripts/**"
       - "tests/**"
       - "requirements-dev.txt"
+      - "CATALOG.yaml"
+      - "catalogue-metadata.yaml"
+      - "indexes/**"
+      - "classifications/**"
+      - "contributions/**"
       - ".github/workflows/validate-admission.yml"
   push:
     branches: [main]
@@ -15,6 +20,11 @@ on:
       - "scripts/**"
       - "tests/**"
       - "requirements-dev.txt"
+      - "CATALOG.yaml"
+      - "catalogue-metadata.yaml"
+      - "indexes/**"
+      - "classifications/**"
+      - "contributions/**"
       - ".github/workflows/validate-admission.yml"
 
 permissions:
@@ -25,6 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -36,3 +48,5 @@ jobs:
         run: python -m scripts.qualify_reference_snapshots
       - name: Validate local record and relationship integrity
         run: python -m scripts.catalogue_integrity
+      - name: Verify deterministic catalogue and partition indexes
+        run: python -m scripts.build_indexes --check
