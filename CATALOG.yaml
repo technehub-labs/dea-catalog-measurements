@@ -1,0 +1,19 @@
+catalog:
+  id: dea:catalog-measurements
+  name: Measurements
+  abbreviation: MSR
+  owner: TechNeHub Labs
+  repository: https://github.com/technehub-labs/dea-catalog-measurements.git
+  version: 0.0.0
+  status: draft
+  description: >-
+    Governed runtime performance records: Measurements, MeasurementObservations,
+    Baselines and PerformanceTargets. Metric specifications remain in
+    dea-catalog-metrics.
+  entities: []
+  counts:
+    entities: 0
+    canonical: 0
+    candidates: 0
+    retired: 0
+    open_change_requests: 0
