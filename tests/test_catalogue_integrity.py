@@ -148,12 +148,15 @@ class CatalogueIntegrityTests(unittest.TestCase):
 
     def test_superseded_observation_requires_active_supersedes_link(self):
         measurement = self.measurement("0192f3b8-7c00-7000-8000-000000000013")
-        old = self.observation(measurement["id"], "0192f3b8-7c00-7000-8000-000000000014")
+        old = self.observation(
+            measurement["id"],
+            "0192f3b8-7c00-7000-8000-000000000014",
+            record_state="superseded",
+            supersedes_observation_reason="New authoritative observation",
+        )
         new = self.observation(
             measurement["id"],
             "0192f3b8-7c00-7000-8000-000000000015",
-            record_state="superseded",
-            supersedes_observation_reason="New authoritative observation",
             relationships=[{
                 "source_id": "placeholder",
                 "target_id": old["id"],
