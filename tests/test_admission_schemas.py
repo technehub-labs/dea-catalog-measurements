@@ -3,9 +3,11 @@ import unittest
 from pathlib import Path
 
 from jsonschema import Draft7Validator
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-METAMODEL_SHA = "08ae017bcf3a60e6dd8be216d5e3e007fe355845"
+PINS = yaml.safe_load((ROOT / "reference-snapshots.yaml").read_text(encoding="utf-8"))
+METAMODEL_SHA = PINS["authority"]["metamodel"]["commit"]
 SCHEMAS = {
     "measurement-admission.schema.json": "schemas/entities/measurement.json",
     "measurement-observation-admission.schema.json": "schemas/entities/measurement-observation.json",
