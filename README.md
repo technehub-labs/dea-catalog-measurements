@@ -88,6 +88,6 @@ flowchart LR
 
 This initial foundation PR establishes the repository purpose and the canonical OpenDEAM repository-dispatch receiver. It does **not** claim that allocation, CR-013 registration, metamodel binding, catalogue admission gates or runtime ingestion are complete.
 
-The consumer pointer is intentionally absent until the approved OpenDEAM v0.9.4 release is published and the root-model fan-out dispatches the allocation event. The receiver validates the immutable source commit, event identity, target repository and exact entity set before invoking the canonical projector. It opens a consumer-side PR and changes only `metamodel-pointer.yaml`; it never edits catalogue-owned records or `CATALOG.yaml`.
+The repository carries a catalogue-owned pointer seed (`metamodel-pointer.yaml`) without an allocation block. The approved OpenDEAM v0.9.4 release fan-out will fill only the generated allocation block; the seed itself does not assert an allocation. The receiver validates the immutable source commit, event identity, target repository and exact entity set before invoking the canonical projector. It opens a consumer-side PR and changes only `metamodel-pointer.yaml`; it never edits catalogue-owned records or `CATALOG.yaml`.
 
 See [Measurement Catalogue Architecture](docs/measurement-catalog-architecture.md) for the normative boundary and implementation sequence.
