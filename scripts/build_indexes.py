@@ -7,11 +7,10 @@ metadata source is catalogue-metadata.yaml. Run with --write to regenerate or
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import subprocess
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -20,15 +19,7 @@ from jsonschema import Draft7Validator
 
 from scripts.catalogue_integrity import CatalogueRecord, collect_records, validate_local_records
 
-SEMVER = re.compile(r"^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$")
-RECORD_TYPES = {
-    "Measurement": "measurements",
-    "MeasurementObservation": "observations",
-    "Baseline": "baselines",
-    "PerformanceTarget": "performance_targets",
-}
-
-
+SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 def _dump_yaml(value: Any) -> str:
     return yaml.safe_dump(value, sort_keys=False, allow_unicode=True, width=120)
 
@@ -47,7 +38,7 @@ def _git_last_modified(root: Path, record: CatalogueRecord) -> str:
         cwd=str(root), capture_output=True, text=True, check=False,
     )
     value = result.stdout.strip()
-    if result.returncode != 0 or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", value):
+    if result.returncode != 0 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         raise ValueError(f"{relative}: cannot determine deterministic Git last-modified date")
     return value
 
@@ -69,7 +60,7 @@ def _month(value: str, field: str) -> str:
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if parsed.tzinfo is None:
         raise ValueError(f"{field} must have an explicit timezone")
-    return parsed.astimezone().astimezone(datetime.now().astimezone().tzinfo).strftime("%Y-%m") if False else parsed.astimezone(__import__("datetime").timezone.utc).strftime("%Y-%m")
+    return parsed.astimezone(timezone.utc).strftime("%Y-%m")
 
 
 def _record_entry(root: Path, item: CatalogueRecord,
@@ -205,7 +196,7 @@ def render_outputs(root: Path, records: list[CatalogueRecord],
             "root_model_version": "v0.9.4",
             "counts": {
                 "total": total,
-                "measurements": len(measurement_partitions and [r for r in records if r.record_type == "Measurement"]),
+                "measurements": len([r for r in records if r.record_type == "Measurement"]),
                 "observations": len([r for r in records if r.record_type == "MeasurementObservation"]),
                 "baselines": len(baselines),
                 "performance_targets": len(targets),
