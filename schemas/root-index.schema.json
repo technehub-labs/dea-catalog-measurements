@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://technehub-labs.github.io/dea-catalog-measurements/schemas/root-index.schema.json",
+  "title": "Measurement catalogue index manifest",
+  "type": "object",
+  "required": [
+    "index"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "index": {
+      "type": "object",
+      "required": [
+        "catalogue_id",
+        "catalogue_version",
+        "metamodel_version",
+        "root_model_version",
+        "counts",
+        "partitions",
+        "governance_index"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "catalogue_id": {
+          "const": "dea:catalog-measurements"
+        },
+        "catalogue_version": {
+          "type": "string",
+          "pattern": "^\\\\d+\\\\.\\\\d+\\\\.\\\\d+(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "metamodel_version": {
+          "type": "string"
+        },
+        "root_model_version": {
+          "const": "v0.9.4"
+        },
+        "counts": {
+          "type": "object",
+          "required": [
+            "total",
+            "measurements",
+            "observations",
+            "baselines",
+            "performance_targets"
+          ],
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "measurements": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "observations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "baselines": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "performance_targets": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "partitions": {
+          "type": "object",
+          "required": [
+            "measurements",
+            "observations"
+          ],
+          "properties": {
+            "measurements": {
+              "type": "array"
+            },
+            "observations": {
+              "type": "array"
+            }
+          }
+        },
+        "governance_index": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
