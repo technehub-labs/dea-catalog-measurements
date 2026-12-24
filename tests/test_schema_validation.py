@@ -32,6 +32,16 @@ class PinnedSchemaValidationTests(unittest.TestCase):
         (self.root / "schemas/measurement-admission.schema.json").write_text(
             json.dumps(self.profile), encoding="utf-8"
         )
+        project_schemas = Path(__file__).resolve().parents[1] / "schemas"
+        for profile_name in (
+            "measurement-observation-admission.schema.json",
+            "baseline-admission.schema.json",
+            "performance-target-admission.schema.json",
+        ):
+            (self.root / "schemas" / profile_name).write_text(
+                (project_schemas / profile_name).read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
         self.base = {
             "$id": "https://example.test/schemas/entities/measurement.json",
             "type": "object",
@@ -78,11 +88,24 @@ class PinnedSchemaValidationTests(unittest.TestCase):
 
         def fetch_text(repository, commit, path):
             self.fetches.append((repository, commit, path))
-            return json.dumps({
+            base_schemas = {
                 "schemas/entities/measurement.json": self.base,
+                "schemas/entities/measurement-observation.json": {
+                    "$id": "https://example.test/schemas/entities/measurement-observation.json",
+                    "type": "object",
+                },
+                "schemas/entities/baseline.json": {
+                    "$id": "https://example.test/schemas/entities/baseline.json",
+                    "type": "object",
+                },
+                "schemas/entities/performance-target.json": {
+                    "$id": "https://example.test/schemas/entities/performance-target.json",
+                    "type": "object",
+                },
                 "schemas/entities/entity.json": self.entity,
                 "schemas/relationships/relationship-instance.json": self.relationship,
-            }[path])
+            }
+            return json.dumps(base_schemas[path])
 
         self.fetch_text = fetch_text
         self.validator = PinnedRecordSchemaValidator(self.root, self.pins, fetch_text)
@@ -122,6 +145,7 @@ class PinnedSchemaValidationTests(unittest.TestCase):
         resolved = qualify_schema_bundle(self.root, self.pins, self.fetch_text)
         self.assertIn("entity.json#/properties/metadata", resolved["Measurement"])
         self.assertIn("../relationships/relationship-instance.json", resolved["Measurement"])
+        self.assertEqual(set(resolved), {"Measurement", "MeasurementObservation", "Baseline", "PerformanceTarget"})
 
     def test_catalogue_record_batch_reports_schema_failures(self):
         valid = SimpleNamespace(record_type="Measurement", value=self.valid_record(), path=Path("valid.yaml"))
