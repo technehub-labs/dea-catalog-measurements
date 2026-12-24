@@ -71,7 +71,7 @@ def _record_entry(root: Path, item: CatalogueRecord,
     if not SEMVER.fullmatch(version):
         raise ValueError(f"{item.path}: version {version!r} is not semantic version syntax")
     modified = record.get("last_modified") or last_modified(root, item)
-    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", str(modified)):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(modified)):
         raise ValueError(f"{item.path}: last_modified must be YYYY-MM-DD")
     return {
         "id": record["id"],
