@@ -13,7 +13,7 @@ from typing import Any, Callable, Mapping
 import yaml
 
 FetchText = Callable[[str, str, str], str]
-METRIC_REF = re.compile(r"^(?P<id>[a-z][a-z0-9-]*:[a-z0-9-]+)@(?P<version>\\d+\\.\\d+\\.\\d+)$")
+METRIC_REF = re.compile(r"^(?P<id>[a-z][a-z0-9-]*:[a-z0-9-]+)@(?P<version>\d+\.\d+\.\d+)$")
 ALLOWED_SUBJECT_TYPES = {
     "AIMLModel", "ApplicationComponent", "AssessmentDimension",
     "BusinessCapability", "BusinessProcess", "BusinessService", "Control",
@@ -59,6 +59,19 @@ class SnapshotReferenceResolver:
         self.pins = dict(pins)
         self.fetch_text = fetch_text or fetch_raw_text
         self._indexes: dict[str, dict[str, dict[str, Any]]] = {}
+        subject_types = [item.get("entity_type") for item in self.pins.get("subject_catalogues", [])]
+        blocked_types = [item.get("entity_type") for item in self.pins.get("blocked_subject_types", [])]
+        if len(subject_types) != len(set(subject_types)) or len(blocked_types) != len(set(blocked_types)):
+            raise ReferenceResolutionError("subject type appears more than once in the snapshot manifest")
+        if set(subject_types) & set(blocked_types):
+            raise ReferenceResolutionError("subject type cannot be both pinned and blocked")
+        declared = set(subject_types) | set(blocked_types)
+        if declared != ALLOWED_SUBJECT_TYPES:
+            raise ReferenceResolutionError(
+                f"snapshot manifest must account for all 18 eligible subject types; "
+                f"missing={sorted(ALLOWED_SUBJECT_TYPES - declared)}, "
+                f"unexpected={sorted(declared - ALLOWED_SUBJECT_TYPES)}"
+            )
 
     @classmethod
     def from_file(cls, path: str = "reference-snapshots.yaml",
