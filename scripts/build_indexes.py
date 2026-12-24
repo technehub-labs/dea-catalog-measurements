@@ -188,12 +188,14 @@ def render_outputs(root: Path, records: list[CatalogueRecord],
         }
     })
     total = len(records)
+    pins = _load_yaml(root / "reference-snapshots.yaml")
+    root_model_version = pins["authority"]["root_model"]["version"]
     outputs["indexes/catalogue-index.yaml"] = _dump_yaml({
         "index": {
             "catalogue_id": catalog["id"],
             "catalogue_version": catalog["version"],
             "metamodel_version": catalog["metamodel_version"],
-            "root_model_version": "v0.9.4",
+            "root_model_version": root_model_version,
             "counts": {
                 "total": total,
                 "measurements": len([r for r in records if r.record_type == "Measurement"]),
