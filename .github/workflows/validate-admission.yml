@@ -34,3 +34,5 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Qualify immutable upstream reference snapshots
         run: python -m scripts.qualify_reference_snapshots
+      - name: Validate local record and relationship integrity
+        run: python -m scripts.catalogue_integrity
