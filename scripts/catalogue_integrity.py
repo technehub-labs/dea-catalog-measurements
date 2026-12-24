@@ -99,7 +99,7 @@ def _check_partition(record: CatalogueRecord) -> list[str]:
         try:
             year, month = _utc_partition(value.get("observed_at"), "observed_at", path)
             expected = Path("observations") / year / month
-            if path.parent.relative_to(path.parents[2]) != expected:
+            if path.parent.relative_to(path.parents[3]) != expected:
                 errors.append(f"{path}: MeasurementObservation must be stored under {expected}/ using UTC observed_at")
         except ValueError as exc:
             errors.append(str(exc))
