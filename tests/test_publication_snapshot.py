@@ -21,6 +21,7 @@ class PublicationReadinessTests(unittest.TestCase):
             "authority": {
                 "root_model": {"repository": "root/model", "commit": "a" * 40},
                 "metamodel": {"repository": "root/meta", "commit": "b" * 40},
+                "metric_catalogue": {"repository": "root/metrics", "commit": "c" * 40},
             },
             "subject_catalogues": [],
             "blocked_subject_types": [{"entity_type": name, "reason": "fixture"} for name in sorted(ALLOWED_SUBJECT_TYPES)],
@@ -42,6 +43,8 @@ class PublicationReadinessTests(unittest.TestCase):
         self.temp.cleanup()
 
     def fake_fetch(self, repository, commit, path):
+        if repository == "root/metrics":
+            return yaml.safe_dump({"catalog": {"entities": []}})
         if repository == "root/model":
             entities = [{"entity_id": key, "status": "planned"} for key in (
                 "dea:entity-measurement", "dea:entity-measurement-observation",
