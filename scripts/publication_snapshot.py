@@ -115,3 +115,79 @@ def artifact_hashes(root: Path) -> dict[str, str]:
             hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
     return dict(sorted(hashes.items()))
 
+
+
+def publish_snapshot(root: Path, readiness: dict[str, Any]) -> Path:
+    if not readiness["ready"]:
+        raise RuntimeError("publication blocked: " + "; ".join(readiness["blockers"]))
+    pins = load_yaml(root / "reference-snapshots.yaml")
+    resolver = SnapshotReferenceResolver(pins)
+    records = collect_records(root)
+    errors = validate_local_records(records)
+    if records:
+        errors.extend(validate_record_schemas(records, root, pins, resolver.fetch_text))
+        errors.extend(validate_external_references(records, resolver))
+    try:
+        projected = render_outputs(root, records)
+        errors.extend(check_outputs(root, projected))
+    except Exception as exc:
+        errors.append(f"deterministic index projection failed: {exc}")
+    if errors:
+        raise RuntimeError("snapshot input qualification failed: " + "; ".join(errors))
+
+    policy = load_yaml(root / "governance/publication-policy.yaml")
+    payload = {
+        "snapshot": {
+            "format": "opendea-measurement-catalogue-snapshot/v1",
+            "catalogue_id": "dea:catalog-measurements",
+            "catalogue_version": readiness["catalogue_version"],
+            "record_count": readiness["record_count"],
+            "artifact_hashes": artifact_hashes(root),
+            "authority_pins": pins["authority"],
+            "subject_catalogue_pins": pins.get("subject_catalogues", []),
+            "publication_policy": policy,
+            "retention_and_disposition": {
+                "automatic_deletion": False,
+                "deletion_enabled": False,
+                "durations": policy.get("retention", {}).get("durations"),
+            },
+        }
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    digest = hashlib.sha256(canonical).hexdigest()
+    destination = root / "snapshots" / digest / "manifest.yaml"
+    if destination.exists():
+        raise FileExistsError(f"immutable snapshot already exists; refusing overwrite: {destination}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    payload["snapshot"]["sha256"] = digest
+    destination.write_text(yaml.safe_dump(payload, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return destination
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--check", action="store_true", help="report readiness without writing a snapshot")
+    mode.add_argument("--publish", action="store_true", help="write a content-addressed manifest only when all gates pass")
+    parser.add_argument("--catalogue-root", default=".")
+    args = parser.parse_args()
+    root = Path(args.catalogue_root)
+    pins = load_yaml(root / "reference-snapshots.yaml")
+    resolver = SnapshotReferenceResolver(pins)
+    result = evaluate_readiness(root, resolver.fetch_text)
+    if args.check:
+        print("READY" if result["ready"] else "BLOCKED")
+        for blocker in result["blockers"]:
+            print(f"BLOCKER {blocker}")
+        return 0
+    try:
+        path = publish_snapshot(root, result)
+    except (RuntimeError, FileExistsError) as exc:
+        print(f"BLOCKED {exc}")
+        return 1
+    print(f"PUBLISHED {path.relative_to(root).as_posix()}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
