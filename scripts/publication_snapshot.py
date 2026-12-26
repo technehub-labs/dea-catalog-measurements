@@ -45,6 +45,7 @@ def evaluate_readiness(root: Path, fetch_text: FetchText) -> dict[str, Any]:
     pins = load_yaml(root / "reference-snapshots.yaml")
     policy = load_yaml(root / "governance/publication-policy.yaml")
     resolver = SnapshotReferenceResolver(pins, fetch_text=fetch_text)
+    resolver.qualify_pinned_catalogues()
     root_states, mm_states = authority_lifecycle(pins, fetch_text)
     blockers: list[str] = []
 
