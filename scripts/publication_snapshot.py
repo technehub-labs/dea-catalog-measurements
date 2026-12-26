@@ -9,7 +9,7 @@ from typing import Any, Callable
 
 import yaml
 
-from scripts.reference_resolver import SnapshotReferenceResolver, validate_record_references
+from scripts.reference_resolver import SnapshotReferenceResolver
 from scripts.catalogue_integrity import collect_records, validate_local_records, validate_external_references
 from scripts.schema_validation import validate_record_schemas
 from scripts.build_indexes import render_outputs, check_outputs
