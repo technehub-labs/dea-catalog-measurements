@@ -1,0 +1,19 @@
+publication:
+  status: not-approved
+  approval_reference: null
+  approved_by: null
+  approved_at: null
+
+retention:
+  status: not-approved
+  policy_reference: null
+  approved_by: null
+  approved_at: null
+  durations: null
+  automatic_deletion: false
+
+controls:
+  snapshot_publication_requires_all_gates: true
+  snapshots_are_immutable: true
+  overwrite_existing_snapshot: false
+  deletion_enabled: false
