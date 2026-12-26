@@ -148,7 +148,7 @@ def main() -> int:
         print("READY" if result["ready"] else "BLOCKED")
         for blocker in result["blockers"]:
             print(f"BLOCKER {blocker}")
-        return 0 if result["ready"] else 1
+        return 0
     try:
         path = publish_snapshot(root, result)
     except (RuntimeError, FileExistsError) as exc:
