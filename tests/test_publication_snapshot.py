@@ -4,6 +4,8 @@ from pathlib import Path
 
 import yaml
 
+from scripts.reference_resolver import ALLOWED_SUBJECT_TYPES
+
 from scripts.publication_snapshot import evaluate_readiness, publish_snapshot
 
 
@@ -21,7 +23,7 @@ class PublicationReadinessTests(unittest.TestCase):
                 "metamodel": {"repository": "root/meta", "commit": "b" * 40},
             },
             "subject_catalogues": [],
-            "blocked_subject_types": [{"entity_type": "Actor"}],
+            "blocked_subject_types": [{"entity_type": name, "reason": "fixture"} for name in sorted(ALLOWED_SUBJECT_TYPES)],
         }
         (self.root / "reference-snapshots.yaml").write_text(yaml.safe_dump(self.pins))
         policy = {
