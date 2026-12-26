@@ -17,7 +17,7 @@ Run `python -m scripts.publication_snapshot --check` to evaluate the publication
 
 ## Immutable manifest
 
-Only `python -m scripts.publication_snapshot --publish` can create a snapshot manifest. It writes once to `snapshots/<sha256>/manifest.yaml`, where the directory digest is calculated from the canonical manifest payload. The manifest binds SHA-256 hashes of the catalogue and index artifacts to exact root-model, metamodel, metric and subject-catalogue commit pins. Existing snapshot paths are never overwritten.
+Only `python -m scripts.publication_snapshot --publish` can create a snapshot manifest. It writes once to `snapshots/<sha256>/manifest.yaml`, where the directory digest is calculated from the canonical manifest payload. The manifest binds SHA-256 hashes of the catalogue, record payloads, admission schemas, indexes and governance inputs to exact root-model, metamodel, metric and subject-catalogue commit pins. The publication command revalidates local record integrity, pinned schemas, external references and deterministic index projections before writing. Existing snapshot paths are never overwritten.
 
 The manifest is not generated while any gate is blocked. A snapshot is an immutable publication record, not a mutable pointer to current catalogue state.
 
