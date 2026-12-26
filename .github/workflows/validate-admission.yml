@@ -50,3 +50,4 @@ jobs:
         run: python -m scripts.catalogue_integrity
       - name: Verify deterministic catalogue and partition indexes
         run: python -m scripts.build_indexes --check
+
