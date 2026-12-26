@@ -12,6 +12,7 @@ on:
       - "indexes/**"
       - "classifications/**"
       - "contributions/**"
+      - "governance/**"
       - ".github/workflows/validate-admission.yml"
   push:
     branches: [main]
