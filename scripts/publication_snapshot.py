@@ -9,7 +9,10 @@ from typing import Any, Callable
 
 import yaml
 
-from scripts.reference_resolver import SnapshotReferenceResolver
+from scripts.reference_resolver import SnapshotReferenceResolver, validate_record_references
+from scripts.catalogue_integrity import collect_records, validate_local_records, validate_external_references
+from scripts.schema_validation import validate_record_schemas
+from scripts.build_indexes import render_outputs, check_outputs
 
 FetchText = Callable[[str, str, str], str]
 MEASUREMENT_IDS = {
@@ -91,9 +94,20 @@ def evaluate_readiness(root: Path, fetch_text: FetchText) -> dict[str, Any]:
 
 
 def artifact_hashes(root: Path) -> dict[str, str]:
-    paths = [root / "CATALOG.yaml", root / "reference-snapshots.yaml", root / "indexes/catalogue-index.yaml",
-             root / "indexes/governance.yaml", root / "governance/publication-policy.yaml"]
-    paths.extend(sorted((root / "indexes").rglob("*.yaml")))
+    """Hash all published record, schema, index and governance payloads."""
+    fixed = [
+        root / "CATALOG.yaml", root / "catalogue-metadata.yaml",
+        root / "metamodel-pointer.yaml", root / "reference-snapshots.yaml",
+        root / "governance/publication-policy.yaml",
+    ]
+    directories = ("entities", "measurements", "observations", "indexes",
+                   "classifications", "contributions", "change-requests", "schemas")
+    paths = list(fixed)
+    for directory in directories:
+        base = root / directory
+        if base.exists():
+            paths.extend(path for path in base.rglob("*")
+                         if path.is_file() and path.suffix.lower() in {".yaml", ".yml", ".json"})
     hashes: dict[str, str] = {}
     for path in paths:
         if path.is_file():
@@ -101,63 +115,3 @@ def artifact_hashes(root: Path) -> dict[str, str]:
             hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
     return dict(sorted(hashes.items()))
 
-
-def publish_snapshot(root: Path, readiness: dict[str, Any]) -> Path:
-    if not readiness["ready"]:
-        raise RuntimeError("publication blocked: " + "; ".join(readiness["blockers"]))
-    pins = load_yaml(root / "reference-snapshots.yaml")
-    payload = {
-        "snapshot": {
-            "format": "opendea-measurement-catalogue-snapshot/v1",
-            "catalogue_id": "dea:catalog-measurements",
-            "catalogue_version": readiness["catalogue_version"],
-            "record_count": readiness["record_count"],
-            "artifact_hashes": artifact_hashes(root),
-            "authority_pins": pins["authority"],
-            "subject_catalogue_pins": pins.get("subject_catalogues", []),
-            "publication_policy": load_yaml(root / "governance/publication-policy.yaml"),
-            "retention_and_disposition": {
-                "automatic_deletion": False,
-                "deletion_enabled": False,
-                "durations": load_yaml(root / "governance/publication-policy.yaml").get("retention", {}).get("durations"),
-            },
-        }
-    }
-    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    digest = hashlib.sha256(canonical).hexdigest()
-    destination = root / "snapshots" / digest / "manifest.yaml"
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination.exists():
-        raise FileExistsError(f"immutable snapshot already exists; refusing overwrite: {destination}")
-    payload["snapshot"]["sha256"] = digest
-    destination.write_text(yaml.safe_dump(payload, sort_keys=False, allow_unicode=True), encoding="utf-8")
-    return destination
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true", help="report readiness without writing a snapshot")
-    mode.add_argument("--publish", action="store_true", help="write a content-addressed manifest only when all gates pass")
-    parser.add_argument("--catalogue-root", default=".")
-    args = parser.parse_args()
-    root = Path(args.catalogue_root)
-    pins = load_yaml(root / "reference-snapshots.yaml")
-    resolver = SnapshotReferenceResolver(pins)
-    result = evaluate_readiness(root, resolver.fetch_text)
-    if args.check:
-        print("READY" if result["ready"] else "BLOCKED")
-        for blocker in result["blockers"]:
-            print(f"BLOCKER {blocker}")
-        return 0
-    try:
-        path = publish_snapshot(root, result)
-    except (RuntimeError, FileExistsError) as exc:
-        print(f"BLOCKED {exc}")
-        return 1
-    print(f"PUBLISHED {path.relative_to(root).as_posix()}")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
