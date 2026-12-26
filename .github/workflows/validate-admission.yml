@@ -51,4 +51,6 @@ jobs:
         run: python -m scripts.catalogue_integrity
       - name: Verify deterministic catalogue and partition indexes
         run: python -m scripts.build_indexes --check
+      - name: Verify publication readiness is fail-closed
+        run: python -m scripts.publication_snapshot --check
 
