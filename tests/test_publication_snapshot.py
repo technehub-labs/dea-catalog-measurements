@@ -6,7 +6,7 @@ import yaml
 
 from scripts.reference_resolver import ALLOWED_SUBJECT_TYPES
 
-from scripts.publication_snapshot import evaluate_readiness, publish_snapshot
+from scripts.publication_snapshot import artifact_hashes, evaluate_readiness, publish_snapshot
 
 
 class PublicationReadinessTests(unittest.TestCase):
@@ -70,6 +70,18 @@ class PublicationReadinessTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             publish_snapshot(self.root, result)
         self.assertFalse((self.root / "snapshots").exists())
+
+    def test_snapshot_hashes_include_record_and_schema_payloads(self):
+        record = self.root / "entities/baseline/example.yaml"
+        record.parent.mkdir(parents=True)
+        record.write_text("id: dea:baseline-example\\n", encoding="utf-8")
+        schema = self.root / "schemas/admission.json"
+        schema.parent.mkdir(parents=True)
+        schema.write_text('{"type": "object"}\\n', encoding="utf-8")
+        hashes = artifact_hashes(self.root)
+        self.assertIn("entities/baseline/example.yaml", hashes)
+        self.assertIn("schemas/admission.json", hashes)
+        self.assertEqual(len(hashes["entities/baseline/example.yaml"]), 64)
 
     def test_automatic_deletion_cannot_be_enabled(self):
         policy = yaml.safe_load((self.root / "governance/publication-policy.yaml").read_text())
