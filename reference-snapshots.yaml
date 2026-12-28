@@ -39,6 +39,9 @@ subject_catalogues:
   - entity_type: ValueStream
     repository: technehub-labs/dea-catalog-value-streams
     commit: 717ac964f9c4f5a195138ab738ff99e7f5bf92c2
+  - entity_type: BusinessService
+    repository: technehub-labs/dea-catalog-business-services
+    commit: 41ed0e72b79e011c961d7d6fbd73a0b84a548f42
 
 blocked_subject_types:
   - entity_type: ApplicationComponent
@@ -46,11 +49,10 @@ blocked_subject_types:
     catalogue_commit: 2ea7a07ee3ebe42357cdd732c8a8bdefd3891149
     reason: Repository exists, but no CATALOG.yaml index is present at the pinned snapshot.
   - entity_type: BusinessProcess
-    catalogue_repository: technehub-labs/dea-catalog-processes
-    reason: OpenDEAM v0.9.4 names this owner, but no accessible repository snapshot was found; no substitute catalogue is inferred.
-  - entity_type: BusinessService
-    catalogue_repository: technehub-labs/dea-catalog-digital-business-service-factory
-    reason: OpenDEAM v0.9.4 names this owner, but no accessible repository snapshot was found; no substitute catalogue is inferred.
+    catalogue_repository: technehub-labs/dea-catalog-business-processes
+    catalogue_commit: 6c5b3df78f2c7013eedcc47c5317f57ed1d1b17a
+    reason: Owner repository is accessible and indexed, but its current CATALOG.yaml publishes Process, ProcessGroup, Activity and Task records, with no BusinessProcess type records. Exact metamodel subject-type resolution therefore remains blocked pending governed subtype/index reconciliation.
+
   - entity_type: OrganizationalUnit
     catalogue_repository: technehub-labs/dea-catalog-organizational-units
     catalogue_commit: 417fb3bb868c52eb3e4b622c8f809624feb0bbc9
